@@ -2,6 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 
+using XInputDotNetPure; // Required in C#
+
 public enum PlayerTypes
 {
     Player1,
@@ -18,6 +20,9 @@ public class PlayerControl : MonoBehaviour
 
     public const float MAX_DELAY = 0.8f;
     public const float MIN_DELAY = 0.2f;
+
+    GamePadState state;
+    GamePadState prevState;
 
     public PlayerTypes playerType;
     public bool isRealPlayer;
@@ -95,15 +100,34 @@ public class PlayerControl : MonoBehaviour
 
     void Update()
     {
+        prevState = state;
+        state = GamePad.GetState((PlayerIndex)playerType);
+
         // The player is grounded if a linecast to the groundcheck position hits anything on the ground layer.
         grounded = Physics2D.Linecast(transform.position, groundCheck.position, groundLayers);
 
         // If the jump button is pressed and the player is grounded then the player should jump.
-        if (Input.GetButtonDown(jumpInput) && grounded)
-            Invoke("Jump", delay);
+        if (prevState.IsConnected)
+        {
+            if (prevState.Buttons.A == ButtonState.Released && state.Buttons.A == ButtonState.Pressed && grounded)
+                Invoke("Jump", delay);
+        }
+        else
+        { 
+            if (Input.GetButtonDown(jumpInput) && grounded)
+                Invoke("Jump", delay);
+        }
 
-        if (Input.GetButtonUp(attackButton) && grounded && isRealPlayer)
-            Attack();
+        if (prevState.IsConnected)
+        {
+            if (prevState.Buttons.B == ButtonState.Pressed && state.Buttons.B == ButtonState.Released && grounded && isRealPlayer)
+                Attack();
+        }
+        else
+        { 
+            if (Input.GetButtonUp(attackButton) && grounded && isRealPlayer)
+                Attack();
+        }
     }
 
     void Jump()
@@ -133,11 +157,15 @@ public class PlayerControl : MonoBehaviour
 
     }
 
-
     void FixedUpdate()
     {
+        float h;
         // Cache the horizontal input.
-        float h = Input.GetAxis(horizontalAxis);
+        if (prevState.IsConnected)
+            h = prevState.ThumbSticks.Left.X;
+        else
+            h = Input.GetAxis(horizontalAxis);
+
 
         if (!isRealPlayer)
         {

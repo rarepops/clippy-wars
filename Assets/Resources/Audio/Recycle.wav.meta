@@ -1,8 +1,9 @@
 fileFormatVersion: 2
 guid: d63e282524ed1c547a0e9b3dc031335b
-timeCreated: 1506680640
+timeCreated: 1506887982
 licenseType: Free
 AudioImporter:
+  externalObjects: {}
   serializedVersion: 6
   defaultSettings:
     loadType: 0
