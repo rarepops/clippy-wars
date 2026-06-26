@@ -27,6 +27,12 @@ ExportedObj/
 *.svd
 *.pdb
  
+# ============================= #
+# Editor caches / Unity Collab   #
+# ============================= #
+*.leu
+.collabignore
+
 # ============ #
 # OS generated #
 # ============ #
